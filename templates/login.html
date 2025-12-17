@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admia Login</title>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: Arial, sans-serif; display: grid; place-items: center; height: 100vh; margin: 0; background: #f7f7fb; }
+    .card { width: 360px; border: 1px solid #ddd; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,.06); background: #fff; }
+    h2 { margin: 0 0 16px; }
+    input, button { width: 100%; padding: 10px; margin: 8px 0; }
+    button { background: #2f6fed; color: #fff; border: none; cursor: pointer; }
+    .error { color: #b00020; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Admia Admin Login</h2>
+    <form method="post" action="/login">
+      <input type="text" name="username" placeholder="Username" required>
+      <input type="password" name="password" placeholder="Password" required>
+      <button type="submit">Login</button>
+    </form>
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+  </div>
+</body>
+</html>

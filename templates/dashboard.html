@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admia Dashboard</title>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #fafbff; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; }
+    .topbar h2 { margin: 0; }
+    .topbar a { text-decoration: none; color: #2f6fed; }
+    .banner { width: 100%; max-height: 280px; object-fit: cover; border-radius: 10px; margin: 16px 0; }
+    table { border-collapse: collapse; width: 100%; margin: 20px 0; background: #fff; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; }
+    th { background-color: #f3f4f6; }
+    .section-title { margin-top: 30px; }
+    .approve-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .approve-form select, .approve-form button { padding: 6px; }
+    .approve-form button { background: #10b981; color: #fff; border: none; cursor: pointer; }
+    .danger { background:#ef4444; color:#fff; border:none; padding:6px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h2>Welcome, {{ user }}</h2>
+    <a href="/logout">Logout</a>
+  </div>
+
+  <img src="/static/pos-banner.jpeg" alt="GEN SOFTWARE POS" class="banner">
+
+  <h3 class="section-title">License Requests</h3>
+  <table>
+    <tr>
+      <th>ID</th><th>Key</th><th>Device</th><th>Organization</th><th>Approve</th>
+    </tr>
+    {% for req in license_requests %}
+    <tr>
+      <td>{{ req.id }}</td>
+      <td>{{ req.key }}</td>
+      <td>{{ req.device_id }}</td>
+      <td>{{ req.org }}</td>
+      <td>
+        <form method="post" action="/approve" class="approve-form">
+          <input type="hidden" name="id" value="{{ req.id }}">
+          <label><input type="checkbox" name="paid" value="true"> Paid</label>
+          <select name="package" required>
+            <option value="starter">Starter (₵150, 1 device)</option>
+            <option value="pro">Pro (₵250, 3 devices)</option>
+            <option value="elite">Elite (₵300, unlimited + cloud)</option>
+          </select>
+          <select name="duration" required>
+            <option value="30">30 days</option>
+            <option value="180">6 months</option>
+            <option value="365">1 year</option>
+          </select>
+          <button type="submit">Approve</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <h3 class="section-title">Accepted Licenses</h3>
+  <table>
+    <tr>
+      <th>Key</th><th>Device</th><th>Organization</th><th>Valid From</th><th>Valid To</th>
+      <th>Package</th><th>Price</th><th>Devices Allowed</th><th>Cloud</th><th>Approved By</th><th>Action</th>
+    </tr>
+    {% for lic in accepted_licenses %}
+    <tr>
+      <td>{{ lic.key }}</td>
+      <td>{{ lic.device_id }}</td>
+      <td>{{ lic.org }}</td>
+      <td>{{ lic.valid_from }}</td>
+      <td>{{ lic.valid_to }}</td>
+      <td>{{ lic.package|capitalize }}</td>
+      <td>₵{{ lic.price }}</td>
+      <td>{{ lic.devices_allowed }}</td>
+      <td>{{ "Yes" if lic.cloud_access else "No" }}</td>
+      <td>{{ lic.approved_by }}</td>
+      <td>
+        <form method="post" action="/cancel" onsubmit="return confirm('Cancel approval and restore to pending?')">
+          <input type="hidden" name="key" value="{{ lic.key }}">
+          <button type="submit" class="danger">Cancel</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
